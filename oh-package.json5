@@ -1,0 +1,10 @@
+{
+  "modelVersion": "26.0.1",
+  "description": "HarmonyOS ArkTS sample app: home, 2048 game and passcode page.",
+  "dependencies": {
+  },
+  "devDependencies": {
+    "@ohos/hypium": "1.0.29",
+    "@ohos/hamock": "1.0.0"
+  }
+}

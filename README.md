@@ -1,0 +1,55 @@
+# hello-harmony
+
+一个基于 HarmonyOS ArkTS 的示例应用，包含三个页面：入口首页、2048 小游戏和口令校验页。
+
+## 功能
+
+- **首页**：卡片式入口，展示各功能模块并提供跳转。
+- **2048**：支持滑动手势和方向键操作，合并相同数字方块，记录并持久化最高分。
+- **口令页**：输入口令进行校验，演示简单的页面跳转与状态处理。
+
+## 技术栈
+
+- HarmonyOS / ArkTS，Stage 模型
+- compileSdkVersion / targetSdkVersion：`26.0.1`
+- compatibleSdkVersion：`6.0.0(20)`
+- 单元测试：Hypium（`@ohos/hypium`）
+
+## 目录结构
+
+```
+.
+├── AppScope/                     # 应用级配置与资源
+├── entry/                        # 主模块
+│   ├── src/main/ets/
+│   │   ├── common/               # 业务逻辑（2048 规则、口令校验）
+│   │   ├── entryability/         # 应用入口 Ability
+│   │   └── pages/                # 页面（Index / GamePage / PasswordPage）
+│   ├── src/main/resources/       # 资源文件
+│   ├── src/test/                 # 本地单元测试
+│   └── src/ohosTest/             # 设备侧测试
+├── build-profile.json5           # 构建配置
+├── hvigorfile.ts                 # 构建脚本入口
+└── oh-package.json5              # 依赖声明
+```
+
+## 环境要求
+
+- DevEco Studio 6.x
+- HarmonyOS SDK 6.0.0(20) 及以上
+- Node.js 18+
+
+## 运行
+
+1. 使用 DevEco Studio 打开本目录。
+2. 在 `File > Project Structure > Signing Configs` 中配置签名（首次运行可选自动签名）。
+3. 选择模拟器或真机，点击 Run 运行 `entry` 模块。
+
+## 测试
+
+- 本地单元测试：`entry/src/test`，在 DevEco Studio 中右键运行 `List.test.ets`。
+- 设备侧测试：`entry/src/ohosTest`，需连接设备后运行。
+
+## 说明
+
+`local.properties`、`oh_modules`、`.hvigor`、`build` 等本地产物与构建输出不纳入版本管理。
