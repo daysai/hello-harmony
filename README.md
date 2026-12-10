@@ -2,6 +2,10 @@
 
 一个基于 HarmonyOS ArkTS 的示例应用，包含三个页面：入口首页、2048 小游戏和口令校验页。
 
+## 截图
+
+<img src="docs/screenshots/home.png" width="300" alt="首页" />
+
 ## 功能
 
 - **首页**：卡片式入口，展示各功能模块并提供跳转。
