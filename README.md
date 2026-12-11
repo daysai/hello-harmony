@@ -6,7 +6,7 @@
 
 | 首页 | 2048 | 等待口令 | 口令错误 | 大门开启 |
 | --- | --- | --- | --- | --- |
-| <img src="docs/screenshots/home.png" width="180" alt="首页" /> | <img src="docs/screenshots/game.jpg" width="180" alt="2048" /> | <img src="docs/screenshots/passcode.jpg" width="180" alt="等待口令" /> | <img src="docs/screenshots/passcode-wrong.jpg" width="180" alt="口令错误" /> | <img src="docs/screenshots/passcode-ok.jpg" width="180" alt="大门开启" /> |
+| <img src="docs/screenshots/home.jpg" width="180" alt="首页" /> | <img src="docs/screenshots/game.jpg" width="180" alt="2048" /> | <img src="docs/screenshots/passcode.jpg" width="180" alt="等待口令" /> | <img src="docs/screenshots/passcode-wrong.jpg" width="180" alt="口令错误" /> | <img src="docs/screenshots/passcode-ok.jpg" width="180" alt="大门开启" /> |
 
 ## 功能
 
