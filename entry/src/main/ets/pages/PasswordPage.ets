@@ -1,4 +1,6 @@
+import { display } from '@kit.ArkUI';
 import { PasscodeResult, checkPasscode } from '../common/Passcode';
+import { isWideLayout, readVp } from '../common/WindowLayout';
 
 enum DoorStatus {
   IDLE = 'idle',
@@ -14,9 +16,11 @@ struct PasswordPage {
   @State pulse: boolean = false;
   @State floatUp: boolean = false;
   @State message: string = '';
+  @State landscape: boolean = false;
   private timerId: number = -1;
 
   aboutToAppear(): void {
+    this.syncFromDisplay();
     this.timerId = setInterval(() => {
       this.pulse = !this.pulse;
       this.floatUp = !this.floatUp;
@@ -28,6 +32,40 @@ struct PasswordPage {
       clearInterval(this.timerId);
       this.timerId = -1;
     }
+  }
+
+  private syncFromDisplay(): void {
+    try {
+      const current = display.getDefaultDisplaySync();
+      const uiContext = this.getUIContext();
+      this.applyWindowSize(uiContext.px2vp(current.width), uiContext.px2vp(current.height));
+    } catch (error) {
+      console.error('Failed to read the display size.');
+    }
+  }
+
+  private onWindowArea(oldArea: Area, newArea: Area): void {
+    if (oldArea.width === newArea.width && oldArea.height === newArea.height) {
+      return;
+    }
+    const width = typeof newArea.width === 'number' || typeof newArea.width === 'string' ? readVp(newArea.width) : 0;
+    const height = typeof newArea.height === 'number' || typeof newArea.height === 'string' ?
+      readVp(newArea.height) : 0;
+    this.applyWindowSize(width, height);
+  }
+
+  private applyWindowSize(width: number, height: number): void {
+    if (width <= 0 || height <= 0) {
+      return;
+    }
+    const landscape = isWideLayout(width, height);
+    if (landscape !== this.landscape) {
+      this.landscape = landscape;
+    }
+  }
+
+  private fit(value: number): number {
+    return this.landscape ? Math.round(value * 0.72) : value;
   }
 
   private verify(): void {
@@ -132,11 +170,263 @@ struct PasswordPage {
   @Builder
   raindrop(x: number, y: number, delay: number) {
     Text('💧')
-      .fontSize(18)
+      .fontSize(this.fit(18))
       .position({ x: x, y: y })
       .translate({ y: this.floatUp ? 10 : -4 })
       .opacity(this.floatUp ? 0.9 : 0.42)
       .animation({ duration: 900, delay: delay, curve: Curve.EaseInOut })
+  }
+
+  @Builder
+  headerBar() {
+    Row() {
+      Button() {
+        Text('←')
+          .fontSize(22)
+          .fontColor('#FFFFFF')
+      }
+      .id('password-back')
+      .width(42)
+      .height(42)
+      .padding(0)
+      .borderRadius(21)
+      .backgroundColor('#1FFFFFFF')
+      .onClick(() => {
+        try {
+          this.getUIContext().getRouter().back();
+        } catch (error) {
+          console.error('Failed to navigate back.');
+        }
+      })
+
+      Column() {
+        Text('神秘口令')
+          .fontSize(20)
+          .fontWeight(FontWeight.Bold)
+          .fontColor('#FFFFFF')
+        Text('说对咒语，门后会有惊喜')
+          .fontSize(11)
+          .fontColor('#8F83A8')
+          .margin({ top: 3 })
+      }
+      .alignItems(HorizontalAlign.Start)
+      .layoutWeight(1)
+      .margin({ left: 13 })
+
+      Text('SECRET DOOR')
+        .fontSize(9)
+        .fontColor('#FFA8D2')
+        .letterSpacing(1)
+        .padding({ left: 10, right: 10, top: 5, bottom: 5 })
+        .borderRadius(20)
+        .border({ width: 1, color: '#33FFA8D2' })
+    }
+    .width('100%')
+  }
+
+  @Builder
+  orbVisual() {
+    Stack({ alignContent: Alignment.Center }) {
+      Circle()
+        .width(this.fit(226))
+        .height(this.fit(226))
+        .fill(this.orbColor())
+      Circle()
+        .width(this.fit(194))
+        .height(this.fit(194))
+        .fill('#12FFFFFF')
+        .stroke(this.statusColor())
+        .strokeWidth(1)
+        .opacity(0.8)
+      Circle()
+        .width(this.fit(160))
+        .height(this.fit(160))
+        .fill('#0DFFFFFF')
+
+      Text(this.expression())
+        .fontSize(this.fit(98))
+        .scale({ x: this.expressionScale(), y: this.expressionScale() })
+        .rotate({ angle: this.expressionAngle() })
+        .translate({ y: this.expressionOffset() })
+        .animation({ duration: 820, curve: Curve.EaseInOut })
+
+      if (this.status === DoorStatus.SUCCESS) {
+        this.sparkle('✦', this.fit(18), this.fit(26), this.fit(20), '#FFD479')
+        this.sparkle('✨', this.fit(204), this.fit(48), this.fit(22), '#FFFFFF')
+        this.sparkle('🎉', this.fit(28), this.fit(194), this.fit(22), '#FFD479')
+        this.sparkle('✧', this.fit(210), this.fit(184), this.fit(18), '#FFA8D2')
+        this.sparkle('⭐', this.fit(118), this.fit(6), this.fit(16), '#FFD479')
+        this.sparkle('✦', this.fit(6), this.fit(116), this.fit(15), '#7CFFCB')
+      } else if (this.status === DoorStatus.FAILURE) {
+        this.raindrop(this.fit(30), this.fit(74), 0)
+        this.raindrop(this.fit(212), this.fit(112), 120)
+        this.raindrop(this.fit(76), this.fit(208), 220)
+        Text('☁️')
+          .fontSize(this.fit(22))
+          .position({ x: this.fit(204), y: this.fit(24) })
+          .opacity(0.85)
+      }
+    }
+    .width(this.fit(260))
+    .height(this.fit(250))
+  }
+
+  @Builder
+  statusBlock() {
+    Column() {
+      Row({ space: 7 }) {
+        Circle()
+          .width(7)
+          .height(7)
+          .fill(this.statusColor())
+        Text(this.statusLabel())
+          .fontSize(12)
+          .fontColor(this.statusColor())
+          .letterSpacing(0.5)
+      }
+      .margin({ top: 2 })
+
+      Text(this.message.length > 0 ? this.message : '门后面的小家伙，正在等一句正确的咒语。')
+        .fontSize(13)
+        .fontColor(this.status === DoorStatus.IDLE ? '#9487AA' : '#D9CDE8')
+        .textAlign(TextAlign.Center)
+        .lineHeight(21)
+        .width('100%')
+        .margin({ top: 12 })
+    }
+    .width('100%')
+  }
+
+  @Builder
+  formBlock() {
+    Column({ space: 12 }) {
+      TextInput({
+        text: this.input,
+        placeholder: '在门口小声念出咒语…'
+      })
+        .id('passcode-input')
+        .width('100%')
+        .height(52)
+        .fontSize(16)
+        .fontColor('#FFFFFF')
+        .placeholderColor('#776D8C')
+        .caretColor('#FFD479')
+        .backgroundColor('#13FFFFFF')
+        .borderRadius(16)
+        .border({
+          width: 1,
+          color: this.status === DoorStatus.FAILURE ? '#88FF9A9E' :
+            this.status === DoorStatus.SUCCESS ? '#887CFFCB' : '#26FFFFFF'
+        })
+        .maxLength(16)
+        .enterKeyType(EnterKeyType.Done)
+        .onChange((value: string) => {
+          this.input = value;
+          if (this.status !== DoorStatus.IDLE) {
+            this.status = DoorStatus.IDLE;
+            this.message = '';
+          }
+        })
+        .onSubmit(() => {
+          this.verify();
+        })
+
+      Button(this.status === DoorStatus.FAILURE ? '再试一次' : '验证口令')
+        .id('passcode-submit')
+        .width('100%')
+        .height(50)
+        .fontSize(15)
+        .fontWeight(FontWeight.Medium)
+        .fontColor('#1B1028')
+        .backgroundColor(this.status === DoorStatus.SUCCESS ? '#7CFFCB' :
+          this.status === DoorStatus.FAILURE ? '#FFA8D2' : '#FFD479')
+        .borderRadius(16)
+        .onClick(() => {
+          if (this.status === DoorStatus.FAILURE) {
+            this.reset();
+          } else {
+            this.verify();
+          }
+        })
+    }
+    .width('100%')
+    .margin({ top: 4 })
+  }
+
+  @Builder
+  hintBlock() {
+    Column() {
+      Row() {
+        Text('小提示')
+          .fontSize(11)
+          .fontWeight(FontWeight.Medium)
+          .fontColor('#FFD479')
+          .padding({ left: 9, right: 9, top: 4, bottom: 4 })
+          .borderRadius(10)
+          .backgroundColor('#1AFFD479')
+        Text(' 六个字，和「芝麻」有关。')
+          .fontSize(12)
+          .fontColor('#8E82A6')
+      }
+      .width('100%')
+      .justifyContent(FlexAlign.Center)
+      .margin({ top: 20 })
+
+      if (this.status === DoorStatus.SUCCESS) {
+        Text('✦  今日份的好运，已经签收  ✦')
+          .fontSize(11)
+          .fontColor('#7CFFCB')
+          .letterSpacing(0.5)
+          .margin({ top: 22 })
+      } else {
+        Text('✦  门不会跑，慢慢想  ✦')
+          .fontSize(11)
+          .fontColor('#5F5473')
+          .letterSpacing(0.5)
+          .margin({ top: 22 })
+      }
+    }
+    .width('100%')
+  }
+
+  @Builder
+  glassCard() {
+    if (this.landscape) {
+      Row() {
+        this.orbVisual()
+        Column() {
+          this.statusBlock()
+          this.formBlock()
+          this.hintBlock()
+        }
+        .layoutWeight(1)
+        .padding({ left: 8 })
+      }
+      .width('100%')
+      .alignItems(VerticalAlign.Center)
+      .padding({ top: 12, bottom: 12, left: 12, right: 12 })
+      .borderRadius(28)
+      .linearGradient({
+        angle: 145,
+        colors: [['#24FFFFFF', 0.0], ['#0EFFFFFF', 1.0]]
+      })
+      .border({ width: 1, color: '#1FFFFFFF' })
+      .margin({ top: 22 })
+    } else {
+      Column() {
+        this.orbVisual()
+        this.statusBlock()
+      }
+      .width('100%')
+      .padding({ top: 16, bottom: 20 })
+      .borderRadius(28)
+      .linearGradient({
+        angle: 145,
+        colors: [['#24FFFFFF', 0.0], ['#0EFFFFFF', 1.0]]
+      })
+      .border({ width: 1, color: '#1FFFFFFF' })
+      .margin({ top: 22 })
+    }
   }
 
   build() {
@@ -154,227 +444,32 @@ struct PasswordPage {
         .width(250)
         .height(250)
         .fill('#24FFA8D2')
-        .position({ x: -100, y: -50 })
+        .position({ x: '-12%', y: '-6%' })
       Circle()
         .width(210)
         .height(210)
         .fill('#1AFFD479')
-        .position({ x: 240, y: 220 })
+        .position({ x: '58%', y: '28%' })
       Text('✦')
         .fontSize(18)
         .fontColor('#55FFD479')
-        .position({ x: 320, y: 74 })
+        .position({ x: '86%', y: '8%' })
       Text('✧')
         .fontSize(13)
         .fontColor('#55FFA8D2')
-        .position({ x: 38, y: 250 })
+        .position({ x: '8%', y: '32%' })
 
       Scroll() {
         Column() {
-          Row() {
-            Button() {
-              Text('←')
-                .fontSize(22)
-                .fontColor('#FFFFFF')
-            }
-            .id('password-back')
-            .width(42)
-            .height(42)
-            .padding(0)
-            .borderRadius(21)
-            .backgroundColor('#1FFFFFFF')
-            .onClick(() => {
-              try {
-                this.getUIContext().getRouter().back();
-              } catch (error) {
-                console.error('Failed to navigate back.');
-              }
-            })
-
-            Column() {
-              Text('神秘口令')
-                .fontSize(20)
-                .fontWeight(FontWeight.Bold)
-                .fontColor('#FFFFFF')
-              Text('说对咒语，门后会有惊喜')
-                .fontSize(11)
-                .fontColor('#8F83A8')
-                .margin({ top: 3 })
-            }
-            .alignItems(HorizontalAlign.Start)
-            .layoutWeight(1)
-            .margin({ left: 13 })
-
-            Text('SECRET DOOR')
-              .fontSize(9)
-              .fontColor('#FFA8D2')
-              .letterSpacing(1)
-              .padding({ left: 10, right: 10, top: 5, bottom: 5 })
-              .borderRadius(20)
-              .border({ width: 1, color: '#33FFA8D2' })
-          }
-          .width('100%')
-
-          Column() {
-            Stack({ alignContent: Alignment.Center }) {
-              Circle()
-                .width(226)
-                .height(226)
-                .fill(this.orbColor())
-              Circle()
-                .width(194)
-                .height(194)
-                .fill('#12FFFFFF')
-                .stroke(this.statusColor())
-                .strokeWidth(1)
-                .opacity(0.8)
-              Circle()
-                .width(160)
-                .height(160)
-                .fill('#0DFFFFFF')
-
-              Text(this.expression())
-                .fontSize(98)
-                .scale({ x: this.expressionScale(), y: this.expressionScale() })
-                .rotate({ angle: this.expressionAngle() })
-                .translate({ y: this.expressionOffset() })
-                .animation({ duration: 820, curve: Curve.EaseInOut })
-
-              if (this.status === DoorStatus.SUCCESS) {
-                this.sparkle('✦', 18, 26, 20, '#FFD479')
-                this.sparkle('✨', 204, 48, 22, '#FFFFFF')
-                this.sparkle('🎉', 28, 194, 22, '#FFD479')
-                this.sparkle('✧', 210, 184, 18, '#FFA8D2')
-                this.sparkle('⭐', 118, 6, 16, '#FFD479')
-                this.sparkle('✦', 6, 116, 15, '#7CFFCB')
-              } else if (this.status === DoorStatus.FAILURE) {
-                this.raindrop(30, 74, 0)
-                this.raindrop(212, 112, 120)
-                this.raindrop(76, 208, 220)
-                Text('☁️')
-                  .fontSize(22)
-                  .position({ x: 204, y: 24 })
-                  .opacity(0.85)
-              }
-            }
-            .width(260)
-            .height(250)
-
-            Row({ space: 7 }) {
-              Circle()
-                .width(7)
-                .height(7)
-                .fill(this.statusColor())
-              Text(this.statusLabel())
-                .fontSize(12)
-                .fontColor(this.statusColor())
-                .letterSpacing(0.5)
-            }
-            .margin({ top: 2 })
-
-            Text(this.message.length > 0 ? this.message : '门后面的小家伙，正在等一句正确的咒语。')
-              .fontSize(13)
-              .fontColor(this.status === DoorStatus.IDLE ? '#9487AA' : '#D9CDE8')
-              .textAlign(TextAlign.Center)
-              .lineHeight(21)
-              .width('100%')
-              .margin({ top: 12 })
-          }
-          .width('100%')
-          .padding({ top: 16, bottom: 20 })
-          .borderRadius(28)
-          .linearGradient({
-            angle: 145,
-            colors: [['#24FFFFFF', 0.0], ['#0EFFFFFF', 1.0]]
-          })
-          .border({ width: 1, color: '#1FFFFFFF' })
-          .margin({ top: 22 })
-
-          Column({ space: 12 }) {
-            TextInput({
-              text: this.input,
-              placeholder: '在门口小声念出咒语…'
-            })
-              .id('passcode-input')
-              .width('100%')
-              .height(52)
-              .fontSize(16)
-              .fontColor('#FFFFFF')
-              .placeholderColor('#776D8C')
-              .caretColor('#FFD479')
-              .backgroundColor('#13FFFFFF')
-              .borderRadius(16)
-              .border({
-                width: 1,
-                color: this.status === DoorStatus.FAILURE ? '#88FF9A9E' :
-                  this.status === DoorStatus.SUCCESS ? '#887CFFCB' : '#26FFFFFF'
-              })
-              .maxLength(16)
-              .enterKeyType(EnterKeyType.Done)
-              .onChange((value: string) => {
-                this.input = value;
-                if (this.status !== DoorStatus.IDLE) {
-                  this.status = DoorStatus.IDLE;
-                  this.message = '';
-                }
-              })
-              .onSubmit(() => {
-                this.verify();
-              })
-
-            Button(this.status === DoorStatus.FAILURE ? '再试一次' : '验证口令')
-              .id('passcode-submit')
-              .width('100%')
-              .height(50)
-              .fontSize(15)
-              .fontWeight(FontWeight.Medium)
-              .fontColor('#1B1028')
-              .backgroundColor(this.status === DoorStatus.SUCCESS ? '#7CFFCB' :
-                this.status === DoorStatus.FAILURE ? '#FFA8D2' : '#FFD479')
-              .borderRadius(16)
-              .onClick(() => {
-                if (this.status === DoorStatus.FAILURE) {
-                  this.reset();
-                } else {
-                  this.verify();
-                }
-              })
-          }
-          .width('100%')
-          .margin({ top: 4 })
-
-          Row() {
-            Text('小提示')
-              .fontSize(11)
-              .fontWeight(FontWeight.Medium)
-              .fontColor('#FFD479')
-              .padding({ left: 9, right: 9, top: 4, bottom: 4 })
-              .borderRadius(10)
-              .backgroundColor('#1AFFD479')
-            Text(' 六个字，和「芝麻」有关。')
-              .fontSize(12)
-              .fontColor('#8E82A6')
-          }
-          .width('100%')
-          .justifyContent(FlexAlign.Center)
-          .margin({ top: 20 })
-
-          if (this.status === DoorStatus.SUCCESS) {
-            Text('✦  今日份的好运，已经签收  ✦')
-              .fontSize(11)
-              .fontColor('#7CFFCB')
-              .letterSpacing(0.5)
-              .margin({ top: 22 })
-          } else {
-            Text('✦  门不会跑，慢慢想  ✦')
-              .fontSize(11)
-              .fontColor('#5F5473')
-              .letterSpacing(0.5)
-              .margin({ top: 22 })
+          this.headerBar()
+          this.glassCard()
+          if (!this.landscape) {
+            this.formBlock()
+            this.hintBlock()
           }
         }
         .width('100%')
-        .constraintSize({ maxWidth: 560 })
+        .constraintSize({ maxWidth: this.landscape ? 960 : 560 })
         .padding({ left: 22, right: 22, top: 14, bottom: 24 })
       }
       .width('100%')
@@ -384,5 +479,8 @@ struct PasswordPage {
     .width('100%')
     .height('100%')
     .backgroundColor('#160A2B')
+    .onAreaChange((oldArea: Area, newArea: Area) => {
+      this.onWindowArea(oldArea, newArea);
+    })
   }
 }

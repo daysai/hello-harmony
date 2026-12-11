@@ -21,6 +21,21 @@
   </tr>
 </table>
 
+横屏时三页改成左右排列。尺寸规则见 [docs/landscape.md](docs/landscape.md)。
+
+<table>
+  <tr>
+    <td width="300" align="center"><img src="docs/screenshots/home-landscape.jpg" width="300" height="136" alt="首页横屏"></td>
+    <td width="300" align="center"><img src="docs/screenshots/game-landscape.jpg" width="300" height="136" alt="2048 横屏"></td>
+    <td width="300" align="center"><img src="docs/screenshots/passcode-landscape.jpg" width="300" height="136" alt="口令页横屏"></td>
+  </tr>
+  <tr>
+    <td align="center">首页</td>
+    <td align="center">2048</td>
+    <td align="center">等待口令</td>
+  </tr>
+</table>
+
 ## 功能
 
 - **首页**：卡片式入口，展示各功能模块并提供跳转。
@@ -41,7 +56,7 @@
 ├── AppScope/                     # 应用级配置与资源
 ├── entry/                        # 主模块
 │   ├── src/main/ets/
-│   │   ├── common/               # 业务逻辑（2048 规则、口令校验）
+│   │   ├── common/               # 业务逻辑（2048 规则、口令校验、横屏尺寸）
 │   │   ├── entryability/         # 应用入口 Ability
 │   │   └── pages/                # 页面（Index / GamePage / PasswordPage）
 │   ├── src/main/resources/       # 资源文件
@@ -68,6 +83,7 @@
 
 - 本地单元测试：`entry/src/test`，在 DevEco Studio 中右键运行 `List.test.ets`。
 - 设备侧测试：`entry/src/ohosTest`。打包、安装和复跑步骤见 [docs/e2e.md](docs/e2e.md)。
+- 横屏布局：见 [docs/landscape.md](docs/landscape.md)。
 
 ## 说明
 

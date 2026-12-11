@@ -27,6 +27,9 @@ export default class EntryAbility extends UIAbility {
       hilog.info(DOMAIN, 'testTag', 'Succeeded in loading the content.');
       const mainWindow: window.Window = windowStage.getMainWindowSync();
       mainWindow.setWindowBackgroundColor('#0B1020');
+      mainWindow.setPreferredOrientation(window.Orientation.AUTO_ROTATION).catch((error: BusinessError) => {
+        hilog.error(DOMAIN, 'testTag', 'Failed to set orientation. Cause: %{public}s', JSON.stringify(error));
+      });
       mainWindow.setWindowSystemBarProperties({
         statusBarColor: '#0B1020',
         statusBarContentColor: '#FFFFFF',

@@ -105,3 +105,15 @@ hdc shell uitest uiInput keyEvent 2054
 - 棋盘 `ForEach` 的 key 必须带上格子里的数字（现在是 `` `${rowIndex}:${row.join(',')}` `` 和 `` `${rowIndex}-${colIndex}-${value}` ``）。key 只有行列号时，点击已经生效，但格子文本不刷新，日志是 `ForEachNode skip mark dirty`。
 - 分数文本要在界面里直接读 `this.score`。把 `this.score.toString()` 传进 `@Builder` 参数时，最高分会变，当前分数会停在 0。
 - 不要用 `aa start -D` 做功能验证，进程会停在等调试器，布局是空的。
+
+## 横屏
+
+横屏规则在 [landscape.md](landscape.md)。这台 SDK 的 `uitest uiInput` 没有转屏命令，用模拟器实例转：
+
+```bash
+EMULATOR=/Applications/DevEco-Studio.app/Contents/tools/emulator/Emulator
+"$EMULATOR" -instance 'Mate 90 Pro' -path "$HOME/.Huawei/Emulator/deployed" -rotation right
+"$EMULATOR" -instance 'Mate 90 Pro' -path "$HOME/.Huawei/Emulator/deployed" -rotation left
+```
+
+`right` 从竖屏转到横屏，`left` 转回竖屏。上面的 `aa test` 在竖屏跑。横屏只看布局：首页两张卡片并列，2048 的棋盘和方向键同屏，口令输入框在水晶球右侧。
