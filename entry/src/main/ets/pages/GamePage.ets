@@ -141,19 +141,20 @@ struct GamePage {
   }
 
   @Builder
-  scoreCard(label: string, value: string, accent: string, cardId: string) {
+  scoreCard() {
     Column({ space: 4 }) {
-      Text(label)
+      Text('SCORE')
         .fontSize(10)
         .fontColor('#8E9CB2')
         .letterSpacing(1)
-      Text(value)
+      Text(this.score.toString())
+        .id('game-score-value')
         .fontSize(21)
         .fontWeight(FontWeight.Bold)
-        .fontColor(accent)
+        .fontColor('#6EE7D4')
         .maxLines(1)
     }
-    .id(cardId)
+    .id('game-score')
     .layoutWeight(1)
     .height(62)
     .justifyContent(FlexAlign.Center)
@@ -293,7 +294,7 @@ struct GamePage {
         .width('100%')
 
         Row({ space: 10 }) {
-          this.scoreCard('SCORE', this.score.toString(), '#6EE7D4', 'game-score')
+          this.scoreCard()
           Column() {
             Text('BEST')
               .fontSize(10)
@@ -323,6 +324,7 @@ struct GamePage {
                 GridItem() {
                   Stack({ alignContent: Alignment.Center }) {
                     Text(value === 0 ? '' : value.toString())
+                      .id(`tile-${rowIndex}-${colIndex}`)
                       .fontSize(this.tileFontSize(value))
                       .fontWeight(FontWeight.Bold)
                       .fontColor(this.tileTextColor(value))
@@ -334,8 +336,8 @@ struct GamePage {
                   .scale({ x: value === 0 ? 0.92 : 1, y: value === 0 ? 0.92 : 1 })
                   .animation({ duration: 140, curve: Curve.EaseOut })
                 }
-              }, (value: number, colIndex: number) => `${rowIndex}-${colIndex}`)
-            }, (row: number[], rowIndex: number) => rowIndex.toString())
+              }, (value: number, colIndex: number) => `${rowIndex}-${colIndex}-${value}`)
+            }, (row: number[], rowIndex: number) => `${rowIndex}:${row.join(',')}`)
           }
           .width('100%')
           .aspectRatio(1)

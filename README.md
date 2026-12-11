@@ -4,7 +4,9 @@
 
 ## 截图
 
-<img src="docs/screenshots/home.png" width="300" alt="首页" />
+| 首页 | 2048 | 等待口令 | 口令错误 | 大门开启 |
+| --- | --- | --- | --- | --- |
+| <img src="docs/screenshots/home.png" width="180" alt="首页" /> | <img src="docs/screenshots/game.jpg" width="180" alt="2048" /> | <img src="docs/screenshots/passcode.jpg" width="180" alt="等待口令" /> | <img src="docs/screenshots/passcode-wrong.jpg" width="180" alt="口令错误" /> | <img src="docs/screenshots/passcode-ok.jpg" width="180" alt="大门开启" /> |
 
 ## 功能
 
@@ -52,7 +54,7 @@
 ## 测试
 
 - 本地单元测试：`entry/src/test`，在 DevEco Studio 中右键运行 `List.test.ets`。
-- 设备侧测试：`entry/src/ohosTest`，需连接设备后运行。
+- 设备侧测试：`entry/src/ohosTest`。打包、安装和复跑步骤见 [docs/e2e.md](docs/e2e.md)。
 
 ## 说明
 

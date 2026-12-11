@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_test_desc",
+      "value": "instrument test module"
+    },
+    {
+      "name": "TestAbility_desc",
+      "value": "entry end-to-end test ability"
+    },
+    {
+      "name": "TestAbility_label",
+      "value": "entry test"
+    }
+  ]
+}
