@@ -4,9 +4,22 @@
 
 ## 截图
 
-| 首页 | 2048 | 等待口令 | 口令错误 | 大门开启 |
-| --- | --- | --- | --- | --- |
-| <img src="docs/screenshots/home.jpg" width="180" alt="首页" /> | <img src="docs/screenshots/game.jpg" width="180" alt="2048" /> | <img src="docs/screenshots/passcode.jpg" width="180" alt="等待口令" /> | <img src="docs/screenshots/passcode-wrong.jpg" width="180" alt="口令错误" /> | <img src="docs/screenshots/passcode-ok.jpg" width="180" alt="大门开启" /> |
+<table>
+  <tr>
+    <td width="180" align="center"><img src="docs/screenshots/home.jpg" width="180" height="398" alt="首页"></td>
+    <td width="180" align="center"><img src="docs/screenshots/game.jpg" width="180" height="398" alt="2048"></td>
+    <td width="180" align="center"><img src="docs/screenshots/passcode.jpg" width="180" height="398" alt="等待口令"></td>
+    <td width="180" align="center"><img src="docs/screenshots/passcode-wrong.jpg" width="180" height="398" alt="口令错误"></td>
+    <td width="180" align="center"><img src="docs/screenshots/passcode-ok.jpg" width="180" height="398" alt="大门开启"></td>
+  </tr>
+  <tr>
+    <td align="center">首页</td>
+    <td align="center">2048</td>
+    <td align="center">等待口令</td>
+    <td align="center">口令错误</td>
+    <td align="center">大门开启</td>
+  </tr>
+</table>
 
 ## 功能
 
